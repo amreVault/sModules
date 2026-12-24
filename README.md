@@ -1,6 +1,6 @@
 # sModules
 
-Модули для юзербота [Heroku](https://github.com/coddrago/Heroku) (форк Hikka).
+Модули для юзербота [Heroku]([https://github.com/Heroku-userbot/Heroku)] (форк Hikka).
 
 ## Установка
 
