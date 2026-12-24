@@ -7,7 +7,7 @@
 Установить модуль можно прямо в Telegram с помощью .dlmod. Пример:
 
 ```
-.dlm https://raw.githubusercontent.com/amreVault/sModules/refs/heads/main/sautoreact.py
+.dlm https://raw.githubusercontent.com/amreVault/sModules/refs/heads/main/sautoreactions.py
 ```
 
 
@@ -16,8 +16,9 @@
 ```
 .
 ├── modules/
-│   ├── sautoreact.py
-│   └── sgetid.py
+│   ├── sautoreactions.py
+│   ├── seasygit.py
+│   └── other modules
 └── README.md
 ```
 
@@ -25,6 +26,6 @@
 
 `@smodules / @sisitampon`
 
-## Нашёл баг? 
+## Нашёл баг или недоработку? 
 
-`Пиши в личку - @sisitampon`
+`Пиши в ЛС - @sisitampon`
