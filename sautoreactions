@@ -1,5 +1,5 @@
 # meta developer: @smodules
-# meta name: sAutoReact
+# meta name: sAutoReactions
 
 from herokutl.types import Message, ReactionEmoji, ReactionCustomEmoji, MessageEntityCustomEmoji
 from herokutl.tl.functions.messages import SendReactionRequest
@@ -8,11 +8,11 @@ from .. import loader, utils
 
 
 @loader.tds
-class sAutoReactMod(loader.Module):
+class sAutoReactionsMod(loader.Module):
     """Ставит авто-реакции по триггерам в тексте или на сообщения конкретных юзеров"""
 
     strings = {
-        "name": "sAutoReact",
+        "name": "sAutoReactions",
         "no_args": (
             "<emoji document_id=5985346521103604145>🚫</emoji> <b>Укажи триггер и эмодзи</b>\n"
             "<emoji document_id=6005570495603282482>▪️</emoji> <code>.saron &lt;триггер&gt; &lt;emoji&gt;</code>"
@@ -59,18 +59,25 @@ class sAutoReactMod(loader.Module):
     strings_ru = strings
 
     def __init__(self):
-        self._db_key = "sAutoReact.triggers"
-        self._db_users_key = "sAutoReact.users"
+        self._db_key = "sAutoReactions.triggers"
+        self._db_users_key = "sAutoReactions.users"
 
     async def client_ready(self, client, db):
         self._client = client
         self._db = db
 
-        raw = self._db.get(self.strings["name"], self._db_key, {})
+        raw = self._migrate(self._db_key, "sAutoReact.triggers", {})
         self._triggers = {k: (v if isinstance(v, list) else [v]) for k, v in raw.items()}
         self._save()
 
-        self._users = self._db.get(self.strings["name"], self._db_users_key, {})
+        self._users = self._migrate(self._db_users_key, "sAutoReact.users", {})
+
+    def _migrate(self, key, old_key, default):
+        value = self._db.get(self.strings["name"], key, None)
+        if value is None:
+            value = self._db.get("sAutoReact", old_key, default)
+            self._db.set(self.strings["name"], key, value)
+        return value
 
     def _save(self):
         self._db.set(self.strings["name"], self._db_key, self._triggers)
