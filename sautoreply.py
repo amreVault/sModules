@@ -1,5 +1,5 @@
 # meta developer: @smodules
-# meta name: sAutoReply
+# meta name: sRespondent
 
 import re
 
@@ -9,14 +9,14 @@ from .. import loader, utils
 
 
 @loader.tds
-class sAutoReplyMod(loader.Module):
+class sRespondentMod(loader.Module):
     """Автоответчик по триггерам"""
 
     strings = {
-        "name": "sAutoReply",
+        "name": "sRespondent",
         "no_args": (
             "<emoji document_id=5985346521103604145>🚫</emoji> <b>Укажи ключевую фразу и ответ через</b> <code>;</code>\n"
-            "<emoji document_id=5879841310902324730>▪️</emoji> <code>.saradd &lt;ключевая фраза&gt;; &lt;ответ&gt;</code>"
+            "<emoji document_id=5879841310902324730>▪️</emoji> <code>.sradd &lt;ключевая фраза&gt;; &lt;ответ&gt;</code>"
         ),
         "added": "<emoji document_id=5985596818912712352>✅</emoji> <b>Автоответ на</b> <code>{}</code> <b>сохранён</b>",
         "no_key": "<emoji document_id=5985346521103604145>🚫</emoji> <b>Укажи ключевое слово</b>",
@@ -32,27 +32,34 @@ class sAutoReplyMod(loader.Module):
     strings_ru = strings
 
     def __init__(self):
-        self._db_key = "sAutoReply.keywords"
-        self._state_key = "sAutoReply.enabled"
+        self._db_key = "sRespondent.keywords"
+        self._state_key = "sRespondent.enabled"
 
     async def client_ready(self, client, db):
         self._client = client
         self._db = db
-        self._keywords = self._db.get(self.strings["name"], self._db_key, {})
-        self._enabled = self._db.get(self.strings["name"], self._state_key, False)
+        self._keywords = self._migrate(self._db_key, "sAutoReply.keywords", {})
+        self._enabled = self._migrate(self._state_key, "sAutoReply.enabled", False)
+
+    def _migrate(self, key, old_key, default):
+        value = self._db.get(self.strings["name"], key, None)
+        if value is None:
+            value = self._db.get("sAutoReply", old_key, default)
+            self._db.set(self.strings["name"], key, value)
+        return value
 
     def _save(self):
         self._db.set(self.strings["name"], self._db_key, self._keywords)
 
     @loader.command(ru_doc="включить/выключить автоответчик")
-    async def sartoggle(self, message: Message):
+    async def srtoggle(self, message: Message):
         """toggle the auto reply on/off"""
         self._enabled = not self._enabled
         self._db.set(self.strings["name"], self._state_key, self._enabled)
         await utils.answer(message, self.strings["on"] if self._enabled else self.strings["off"])
 
     @loader.command(ru_doc="<ключевая фраза>; <ответ> - добавить автоответ")
-    async def saradd(self, message: Message):
+    async def sradd(self, message: Message):
         """<key phrase>; <reply> - add an auto reply"""
         args = utils.get_args_raw(message)
         if not args or ";" not in args:
@@ -73,7 +80,7 @@ class sAutoReplyMod(loader.Module):
         await utils.answer(message, self.strings["added"].format(key))
 
     @loader.command(ru_doc="<ключевая фраза> - удалить автоответ")
-    async def sardel(self, message: Message):
+    async def srdel(self, message: Message):
         """<key phrase> - remove an auto reply"""
         args = utils.get_args_raw(message)
         if not args:
@@ -90,7 +97,7 @@ class sAutoReplyMod(loader.Module):
         await utils.answer(message, self.strings["removed"].format(key))
 
     @loader.command(ru_doc="список автоответов")
-    async def sarlist(self, message: Message):
+    async def srlist(self, message: Message):
         """list of auto replies"""
         if not self._keywords:
             await utils.answer(message, self.strings["empty_list"])
